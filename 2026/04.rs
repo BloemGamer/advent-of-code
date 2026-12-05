@@ -16,16 +16,11 @@ fn part1(file: &[String])
 
 	'blv: for l in file {
 		let lv: Vec<u8> = l.bytes().map(cfi).collect();
-		'bl: for n in 1..lv.len() {
-			let mut v = vec![6u8; n];
-			for f in lv.chunks(n) {
-				if v_merge(&mut v, f).is_ok() {
-					continue;
-				}
-				continue 'bl;
+		for n in 1..lv.len() {
+			if test(&lv, n).is_ok() {
+				answer += n;
+				continue 'blv;
 			}
-			answer += n;
-			continue 'blv;
 		}
 	}
 
@@ -35,19 +30,13 @@ fn part1(file: &[String])
 
 fn part2(file: &[String])
 {
-	let mut answer: usize = 0;
-
-	let lv: Vec<u8> = file.iter().map(|x| x.bytes().map(cfi)).flatten().collect();
+	let mut answer = 0;
+	let lv: Vec<u8> = file.iter().flat_map(|x| x.bytes().map(cfi)).collect();
 	'bl: for n in 1..lv.len() {
-		let mut v = vec![6u8; n];
-		for f in lv.chunks(n) {
-			if v_merge(&mut v, f).is_ok() {
-				continue;
-			}
-			continue 'bl;
+		if test(&lv, n).is_ok() {
+			answer += n;
+			break 'bl;
 		}
-		answer = n;
-		break;
 	}
 
 	aoc::WhichFile::warn_on_test(&WHICH_FILE);
@@ -88,4 +77,16 @@ fn cfi(n: u8) -> u8
 		b'?' => 6,
 		_ => unreachable!(),
 	};
+}
+
+fn test(input: &[u8], n: usize) -> Result<(), ()>
+{
+	let mut v = vec![6u8; n];
+	for f in input.chunks(n) {
+		if v_merge(&mut v, f).is_ok() {
+			continue;
+		}
+		return Err(());
+	}
+	return Ok(());
 }
