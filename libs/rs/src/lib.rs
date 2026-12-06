@@ -7,7 +7,7 @@ use std::sync::Mutex;
 
 pub use aoc_macros;
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub enum WhichFile
 {
 	Main,
