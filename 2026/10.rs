@@ -1,4 +1,4 @@
-use std::collections::{BinaryHeap, HashSet, VecDeque};
+use std::collections::{BinaryHeap, HashMap, HashSet, VecDeque};
 
 #[cfg(test)]
 use aoc::println;
@@ -116,7 +116,7 @@ fn part2(file: &[String])
 
 		{
 			let mut queue: BinaryHeap<(usize, std::cmp::Reverse<usize>, Vec<(usize, usize)>)> = BinaryHeap::new();
-			let mut set: HashSet<Vec<(usize, usize)>> = HashSet::new();
+			let mut set: HashMap<Vec<(usize, usize)>, usize> = HashMap::new();
 			queue.push((usize::MAX, std::cmp::Reverse(0), robots));
 			let mut distance_map: Vec<Vec<usize>> =
 				map.iter().map(|m| m.iter().map(|_| usize::MAX).collect()).collect();
@@ -127,6 +127,9 @@ fn part2(file: &[String])
 			}
 
 			while let Some((_, std::cmp::Reverse(n), rs)) = queue.pop() {
+				if set.get(&rs).is_some_and(|&b| b < n) {
+					continue;
+				}
 				if rs.iter().all(|&(y, x)| map[y][x] == b'S') {
 					println!("{}", n);
 					answer *= n;
@@ -142,19 +145,22 @@ fn part2(file: &[String])
 							if map[ny][nx] == b'#' { (y, x) } else { (ny, nx) }
 						})
 						.collect();
-					if rs != new_rs {
-						// println!("{:?}", new_rs);
-						if set.insert(new_rs.clone()) {
-							let priority: usize = usize::MAX
-								- new_rs
-									.iter()
-									.map(|&(y, x)| distance_map[y][x] /* dist(&map, (y, x))*/)
-									.max()
-									.unwrap()
-								- 2 * (n + 1);
-							queue.push((priority, std::cmp::Reverse(n + 1), new_rs))
-						}
+					if rs == new_rs {
+						continue;
 					}
+					// println!("{:?}", new_rs);
+					if set.get(&new_rs).is_some_and(|&b| b <= n + 1) {
+						continue;
+					}
+					set.insert(new_rs.clone(), n + 1);
+					let priority: usize = usize::MAX
+						- new_rs
+							.iter()
+							.map(|&(y, x)| distance_map[y][x] /* dist(&map, (y, x))*/)
+							.max()
+							.unwrap()
+						- (n + 1);
+					queue.push((priority, std::cmp::Reverse(n + 1), new_rs))
 				}
 			}
 		}
