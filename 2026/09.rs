@@ -3,7 +3,7 @@ use aoc::println;
 
 use std::collections::{HashMap, HashSet};
 
-const WHICH_FILE: aoc::WhichFile = aoc::WhichFile::Main;
+const WHICH_FILE: aoc::WhichFile = aoc::WhichFile::Test(1);
 
 const UP: u8 = 0b0001;
 const RIGHT: u8 = 0b0010;
@@ -153,6 +153,7 @@ fn part2(file: &[String])
 	}
 
 	let mut answer = 0;
+	let mut new_map = map.clone();
 	for (&(y, x), s) in &g {
 		let mask = dirs(y, x)
 			.into_iter()
@@ -160,6 +161,7 @@ fn part2(file: &[String])
 			.fold(0, |m, (d, _)| m | d);
 
 		if let Some((pipe, _)) = PIPES.iter().find(|(_, m)| *m == mask) {
+			new_map[y][x] = *pipe;
 			answer += (1 + x * 1000 + y)
 				* match pipe {
 					b'|' => 2,
@@ -170,6 +172,43 @@ fn part2(file: &[String])
 					b'J' => 13,
 					_ => unreachable!(),
 				};
+		}
+	}
+	println!(". = {}", new_map.iter().flatten().filter(|x| **x == b'.').count());
+
+	let mut changed: bool = true;
+	while changed {
+		changed = false;
+		for y in 0..new_map.len() {
+			for x in 0..new_map[0].len() {
+				if new_map[y][x] != b'.' {
+					continue;
+				}
+				let possible = get_possible_connections(&new_map, y, x);
+
+				if let Some(pipe) = find_unique_pipe(possible) {
+					new_map[y][x] = pipe;
+					changed = true;
+				}
+			}
+		}
+	}
+
+	let mut answer: usize = 0;
+	for (y, m) in new_map.iter().enumerate() {
+		for (x, c) in m.iter().enumerate() {
+			answer += (1 + x * 1000 + y)
+				* match c {
+					b'.' => 0,
+					b'#' => 0,
+					b'|' => 2,
+					b'-' => 3,
+					b'F' => 5,
+					b'7' => 7,
+					b'L' => 11,
+					b'J' => 13,
+					_ => unreachable!(),
+				}
 		}
 	}
 
